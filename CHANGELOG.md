@@ -8,6 +8,10 @@ Elke versie heeft een nummer major.minor.patch ([Semantic Versioning](https://se
 
 Het nummer staat in het bestand `VERSION`, onder in het accountmenu en op het inlogscherm. Elke versie krijgt een git-tag `vX.Y.Z`.
 
+## 2.4.1 (2026-11-26)
+Reparaties
+- De zoekknop bovenaan deed soms niets (bij een tweede klik), en sprong anders naar een zoekveld ver onderaan de startpagina. Nu opent hij op elk scherm een zoekvenster dat meteen vindt wat je typt: releases (ook op style en lyrics), collecties en playlists. Met de pijltjes kies je, Enter opent, Escape sluit, en met de toets "/" open je het vanaf het toetsenbord.
+
 ## 2.4.0 (2026-11-18)
 Nieuw
 - Direct naar YouTube: koppel je kanaal één keer bij Instellingen → YouTube-kanaal (met de Client ID en het Client secret van je eigen Google Cloud-project; de README legt uit hoe). Daarna upload je in de YouTube-kit een release rechtstreeks naar je kanaal: privé, verborgen, openbaar of ingepland op een moment dat jij kiest. De titel, beschrijving en tags uit de kit gaan mee, in de categorie Muziek, "niet voor kinderen", en desgewenst met het AI-label van YouTube. Je cover wordt de thumbnail.
