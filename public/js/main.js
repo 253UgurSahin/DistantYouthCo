@@ -8,6 +8,7 @@ import { editView, youtubeView, accountsView, settingsView, accountView, authVie
 import { loading, errorPage } from './parts.js';
 import { downloadsView } from './views-downloads.js';
 import { bulkView } from './views-bulk.js';
+import { openSearch } from './search.js';
 import { fillView } from './views-fill.js';
 
 const shell = document.getElementById('shell');
@@ -70,7 +71,7 @@ function header(active) {
   return el('header', { class: 'header' }, el('div', { class: 'wrap' },
     el('a', { class: 'brand', href: '#/' }, el('img', { src: '/img/emblem.png', alt: '' }), el('span', {}, el('b', {}, 'DISTANT YOUTH'), el('small', {}, 'STUDIO'))),
     el('nav', { class: 'nav', 'aria-label': 'Hoofdmenu' }, navLink('#/', 'Releases', 'releases'), navLink('#/collecties', 'Collecties', 'collecties'), navLink('#/playlists', 'Playlists', 'playlists'), isAdmin() ? navLink('#/downloads', 'Downloads', 'downloads') : null),
-    el('a', { class: 'icon-btn', href: '#/?focus=search', 'aria-label': 'Zoeken' }, icon('search', 'sm')),
+    el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoeken', 'aria-keyshortcuts': '/', title: 'Zoeken (/)', onclick: () => openSearch() }, icon('search', 'sm')),
     isAdmin() ? el('a', { class: 'btn btn-new', href: '#/nieuw', 'aria-label': 'Nieuwe release' }, icon('plus', 'sm'), el('span', {}, 'Nieuwe release')) : null,
     el('div', { class: 'menu' }, menuBtn, menuPanel)));
 }
