@@ -371,7 +371,7 @@ export async function youtubeView(id, query) {
             el('li', {}, step1, el('div', { class: 'grow' }, el('b', { class: 'small' }, 'Download de video'),
               r.has.video ? el('a', { class: 'btn subtle sm', href: `/media/${id}/video?download=1`, style: { alignSelf: 'flex-start' } }, icon('download', 'sm'), 'MP4 downloaden')
                 : biepbopOn()
-                  ? el('button', { type: 'button', class: 'btn subtle sm', style: { alignSelf: 'flex-start' }, onclick: () => openInBiepbop(r) }, icon('clapperboard', 'sm'), 'Nog geen video — maak er een in BiepBop')
+                  ? el('button', { type: 'button', class: 'btn subtle sm', style: { alignSelf: 'flex-start' }, onclick: () => openInBiepbop(r) }, icon('clapperboard', 'sm'), 'Video maken in BiepBop')
                   : el('a', { class: 'small', href: `#/release/${id}/bewerken` }, 'Nog geen video — upload er een'))),
             el('li', {}, step2, el('div', { class: 'grow' }, el('b', { class: 'small' }, 'Maak en controleer de tekst'), el('span', { class: 'xs muted' }, 'Links: genereren, nalezen, kopiëren.'))),
             el('li', {}, step3, el('div', { class: 'grow' }, el('b', { class: 'small' }, 'Plak alles in YouTube Studio'),
