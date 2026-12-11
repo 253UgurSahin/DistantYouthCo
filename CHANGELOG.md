@@ -8,6 +8,23 @@ Elke versie heeft een nummer major.minor.patch ([Semantic Versioning](https://se
 
 Het nummer staat in het bestand `VERSION`, onder in het accountmenu en op het inlogscherm. Elke versie krijgt een git-tag `vX.Y.Z`.
 
+## 2.1.0 (2026-12-11)
+Nieuw
+- **Video maken in BiepBop**: een knop op de release (en in de YouTube-kit, en bij Te doen) opent BiepBop in een eigen venster met je WAV, titel, artiestennaam, cover en lyrics erin. Je maakt daar de video; zodra hij gerenderd is, komt de MP4 vanzelf terug in de release.
+- Het ontwerp uit BiepBop wordt bij de release bewaard. De knop heet daarna **Video bijwerken** en opent je video precies zoals je hem had. Het ontwerp staat ook bij Bestanden, om te downloaden.
+- Een release zonder eigen ontwerp begint met het ontwerp van de nieuwste BiepBop-video in dezelfde collectie, met de eigen titel, cover en lyrics erin. Zo krijgt een album één stijl.
+- Hoofdstukken die je in BiepBop met markers maakt, komen in de YouTube-kit, met **In beschrijving zetten**. Een nieuw gemaakte beschrijving heeft ze er al in.
+- Lyrics die je in BiepBop timet (Tap to sync), worden bewaard en gaan de volgende keer weer mee naar BiepBop.
+- Bij **Instellingen** staat het BiepBop-adres (standaard https://biepbop.nl/). Leeg maken zet de knop uit.
+
+Beter
+- Rechtsonder zie je wat de verbinding met BiepBop doet: openen, wachten, opslaan met voortgang, klaar.
+
+Beveiliging
+- De Studio praat alleen met het BiepBop-adres uit Instellingen (https, of http op je eigen computer) en leest alleen berichten van dat adres. BiepBop vraagt eerst toestemming en praat nooit zelf met je server: de Studio uploadt de video met je eigen sessie. Er zijn geen nieuwe tokens of CORS-regels.
+- Een venster dat de Studio zelf opent, mag terugpraten (`Cross-Origin-Opener-Policy: same-origin-allow-popups`); andere sites kunnen de Studio nog steeds niet bereiken of in een frame laden.
+- Een ontwerp wordt alleen bewaard als het echt een BiepBop-project is, en alleen de admin kan het openen.
+
 ## 2.0.0 (2026-11-17)
 Anders
 - De app is opnieuw gebouwd op Laravel 12 (PHP 8.2 of nieuwer), met de gewone Laravel-mappen: één server voor shared hosting, Docker en je eigen computer. De Node.js-server en de losse PHP-versie zijn weg.
