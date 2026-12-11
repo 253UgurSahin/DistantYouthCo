@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Exceptions\ApiError;
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Input;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +29,8 @@ class AuthController extends Controller
             'needsSetup' => User::count() === 0,
             'version' => config('studio.version'),
             'upload_chunk' => Input::uploadChunk(),
+            // where "Video maken in BiepBop" opens it (admin only: listeners make no videos)
+            'biepbop_url' => $request->user()?->isAdmin() ? Setting::current()['biepbop_url'] : '',
         ]);
     }
 

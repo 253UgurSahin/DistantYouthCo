@@ -15,8 +15,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-use function Illuminate\Support\defer;
-
 class ReleaseController extends Controller
 {
     public function __construct(private readonly ReleaseFiles $files) {}
@@ -58,7 +56,7 @@ class ReleaseController extends Controller
 
             return $release;
         });
-        $this->afterFiles($release);
+        $this->files->afterUpload($release);
 
         return response()->json(['release' => new ReleaseResource($release->fresh('folder'))], 201);
     }
@@ -100,7 +98,7 @@ class ReleaseController extends Controller
             $release->touch();
             $release->save();
         });
-        $this->afterFiles($release);
+        $this->files->afterUpload($release);
 
         return response()->json(['release' => new ReleaseResource($release->fresh('folder'))]);
     }
@@ -131,21 +129,6 @@ class ReleaseController extends Controller
         $release->touch();
 
         return response()->json(['release' => new ReleaseResource($release->fresh('folder'))]);
-    }
-
-    /** The duration now; an MP3 and a cover after the answer is sent, where ffmpeg is there. */
-    private function afterFiles(Release $release): void
-    {
-        $this->files->quickInfo($release);
-        if (! ReleaseFiles::hasFfmpeg()) {
-            return;
-        }
-        $id = $release->id;
-        // PHP-FPM and LiteSpeed send the answer first and then run the deferred work; mod_php and CGI
-        // would make the answer wait for ffmpeg, so there a separate PHP process does it.
-        if (function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request') || ! ReleaseFiles::inBackground($id)) {
-            defer(fn () => app(ReleaseFiles::class)->heavyWork($id));
-        }
     }
 
     private function fields(Request $request, ?Release $existing): array

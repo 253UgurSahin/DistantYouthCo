@@ -65,6 +65,30 @@ final class Input
         return $s;
     }
 
+    /**
+     * The address of a web app this one opens and talks to (BiepBop): https, or http on this machine
+     * only; a folder is allowed, a query or #part is not. Ends with "/". Empty stays empty.
+     */
+    public static function appUrlOrEmpty(mixed $v, string $name): string
+    {
+        $s = self::text($v, 300, $name);
+        if ($s === '') {
+            return '';
+        }
+        $p = parse_url($s);
+        if ($p === false || empty($p['scheme']) || empty($p['host']) || isset($p['user']) || isset($p['pass']) || isset($p['query']) || isset($p['fragment'])) {
+            throw ApiError::bad("$name is geen geldig adres (bijvoorbeeld https://biepbop.nl/).");
+        }
+        $scheme = strtolower($p['scheme']);
+        $local = in_array(strtolower($p['host']), ['localhost', '127.0.0.1', '[::1]'], true);
+        if ($scheme !== 'https' && ! ($scheme === 'http' && $local)) {
+            throw ApiError::bad("$name moet met https:// beginnen.");
+        }
+        $path = $p['path'] ?? '/';
+
+        return $scheme.'://'.strtolower($p['host']).(isset($p['port']) ? ':'.$p['port'] : '').rtrim($path, '/').'/';
+    }
+
     public static function bool(mixed $v): bool
     {
         return $v === true || $v === 1 || $v === '1' || $v === 'true' || $v === 'on';

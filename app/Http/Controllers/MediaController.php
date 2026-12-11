@@ -21,7 +21,7 @@ class MediaController extends Controller
         }
         $file = match ($kind) {
             'audio' => $release->filePath('mp3') ?? $release->filePath('wav'),
-            'wav', 'mp3', 'video', 'cover' => $release->filePath($kind),
+            'wav', 'mp3', 'video', 'cover', 'project' => $release->filePath($kind),
             default => null,
         } ?? throw ApiError::notFound();
         $headers = ['Cache-Control' => 'private, max-age=3600'];

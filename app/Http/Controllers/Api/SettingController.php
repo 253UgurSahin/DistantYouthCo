@@ -29,7 +29,11 @@ class SettingController extends Controller
             if ($key === 'anthropic_api_key' || ! $request->exists($key)) {
                 continue;
             }
-            $values[$key] = str_ends_with($key, '_url') ? Input::urlOrEmpty($request->input($key), $key) : Input::text($request->input($key), 2000, $key);
+            $values[$key] = match (true) {
+                $key === 'biepbop_url' => Input::appUrlOrEmpty($request->input($key), 'BiepBop-adres'),
+                str_ends_with($key, '_url') => Input::urlOrEmpty($request->input($key), $key),
+                default => Input::text($request->input($key), 2000, $key),
+            };
         }
         $apiKey = $request->input('anthropic_api_key');
         if (is_string($apiKey) && trim($apiKey) !== '') {

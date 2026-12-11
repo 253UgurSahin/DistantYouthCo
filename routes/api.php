@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BiepbopController;
 use App\Http\Controllers\Api\FolderController;
 use App\Http\Controllers\Api\PlaylistController;
 use App\Http\Controllers\Api\ReleaseController;
@@ -62,6 +63,9 @@ Route::middleware('admin')->group(function () {
     Route::post('/releases/{id}/status', [ReleaseController::class, 'status']);
     Route::post('/releases/{id}/youtube', [YoutubeController::class, 'generate']);
     Route::put('/releases/{id}/youtube', [YoutubeController::class, 'save']);
+    // BiepBop makes the video in the browser (public/js/biepbop.js): the hand-over and what comes back
+    Route::get('/releases/{id}/biepbop', [BiepbopController::class, 'show']);
+    Route::post('/releases/{id}/biepbop', [BiepbopController::class, 'store']);
 
     Route::get('/downloads', [DownloadController::class, 'index']);
 

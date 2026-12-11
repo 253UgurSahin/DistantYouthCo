@@ -28,7 +28,7 @@ Wat de app bij het eerste bezoek zelf doet
 
 Controleren
 - Open https://jouwdomein/api/session
-  Goed: je ziet iets als {"user":null,"needsSetup":true,"version":"2.0.0",...}
+  Goed: je ziet iets als {"user":null,"needsSetup":true,"version":"2.1.0",...}
   Zie je een fout met "distantyouth": de map staat niet op de goede plek (stap 3).
   Zie je "PHP 8.2": kies een nieuwere PHP-versie in je hostingpaneel.
 - Zie je "Er ging iets mis op de server": kijk in distantyouth/storage/logs/laravel.log.
@@ -43,6 +43,8 @@ Uploaden van grote bestanden
 
 Instellingen (optioneel)
 - Je Claude API key zet je in de app onder Instellingen; die wordt versleuteld opgeslagen.
+- "Video maken" opent BiepBop (https://biepbop.nl) in een eigen venster. Sta pop-ups toe voor
+  je Studio. Het adres van BiepBop staat onder Instellingen; leeg maken zet de knop uit.
 - Wil je iets anders instellen, pas dan distantyouth/.env aan (zie de uitleg erin).
   Verander APP_KEY nooit: dan is je opgeslagen Claude-sleutel niet meer te lezen.
 

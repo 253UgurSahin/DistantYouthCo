@@ -31,7 +31,9 @@ class ReleaseResource extends JsonResource
             'on_spotify' => $this->on_spotify,
             'status' => $this->status(),
             'youtube_state' => $this->youtubeState(),
-            'has' => ['wav' => (bool) $this->wav_file, 'mp3' => (bool) $this->mp3_file, 'video' => (bool) $this->video_file, 'cover' => (bool) $this->cover_file],
+            'has' => ['wav' => (bool) $this->wav_file, 'mp3' => (bool) $this->mp3_file, 'video' => (bool) $this->video_file, 'cover' => (bool) $this->cover_file, 'project' => (bool) $this->biepbop_file],
+            // the lyrics timed in BiepBop, as LRC ('' when not timed)
+            'lyrics_lrc' => $this->lyrics_lrc ?? '',
             'mp3_generated' => $this->mp3_generated,
             'cover_generated' => $this->cover_generated,
             'processing' => false,
@@ -49,6 +51,7 @@ class ReleaseResource extends JsonResource
                 'yt_description' => $this->yt_description,
                 'yt_tags' => $this->yt_tags,
                 'yt_generated_with' => $this->yt_generated_with,
+                'yt_chapters' => $this->yt_chapters ?? '',
             ];
         }
 

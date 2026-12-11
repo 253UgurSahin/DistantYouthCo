@@ -17,6 +17,8 @@ class Setting extends Model
         'ai_disclosure' => '🧪 Made with AI — Suno AI (AI-assisted, human-directed).',
         'default_hashtags' => '#aimusic #sunoai #bassmusic #electronicmusic #distantyouthco',
         'default_video_type' => 'Official Visualizer',
+        // where "Video maken in BiepBop" opens BiepBop; empty hides the button
+        'biepbop_url' => 'https://biepbop.nl/',
         'anthropic_api_key' => '',
     ];
 

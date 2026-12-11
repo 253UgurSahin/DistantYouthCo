@@ -10,11 +10,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+use function Illuminate\Support\defer;
+
 /** The files of a release: checked by their real content, stored under fixed names, and processed. */
 class ReleaseFiles
 {
-    public const LABEL = ['wav' => 'WAV', 'mp3' => 'MP3', 'video' => 'MP4', 'cover' => 'cover'];
-    private const BASENAME = ['wav' => 'master', 'mp3' => 'audio', 'video' => 'video', 'cover' => 'cover'];
+    public const LABEL = ['wav' => 'WAV', 'mp3' => 'MP3', 'video' => 'MP4', 'cover' => 'cover', 'project' => 'BiepBop-project'];
+    private const BASENAME = ['wav' => 'master', 'mp3' => 'audio', 'video' => 'video', 'cover' => 'cover', 'project' => 'biepbop'];
 
     /** The extension to store a file under, from its first bytes (never its name), or null. */
     public static function sniff(string $kind, string $file): ?string
@@ -33,6 +35,8 @@ class ReleaseFiles
             'wav' => in_array(substr($b, 0, 4), ['RIFF', 'RF64', 'BW64'], true) && substr($b, 8, 4) === 'WAVE' ? 'wav' : null,
             'mp3' => substr($b, 0, 3) === 'ID3' || (ord($b[0]) === 0xFF && (ord($b[1]) & 0xE0) === 0xE0) ? 'mp3' : null,
             'video' => substr($b, 4, 4) === 'ftyp' ? 'mp4' : null,
+            // a BiepBop project file: JSON that starts with {"app":"biepbop" (how BiepBop writes it)
+            'project' => $b === '{"app":"biepbop"' ? 'json' : null,
             'cover' => match (true) {
                 substr($b, 0, 3) === "\xFF\xD8\xFF" => 'jpg',
                 substr($b, 0, 4) === "\x89PNG" => 'png',
@@ -195,6 +199,21 @@ class ReleaseFiles
         @exec('ffmpeg '.implode(' ', array_map('escapeshellarg', $args)).' 2>&1', $out, $code);
 
         return $code === 0;
+    }
+
+    /** The duration now; an MP3 and a cover after the answer is sent, where ffmpeg is there. */
+    public function afterUpload(Release $release): void
+    {
+        $this->quickInfo($release);
+        if (! self::hasFfmpeg()) {
+            return;
+        }
+        $id = $release->id;
+        // PHP-FPM and LiteSpeed send the answer first and then run the deferred work; mod_php and CGI
+        // would make the answer wait for ffmpeg, so there a separate PHP process does it.
+        if (function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request') || ! self::inBackground($id)) {
+            defer(fn () => app(self::class)->heavyWork($id));
+        }
     }
 
     /** The duration at once (quick); later, with ffmpeg, an MP3 from the WAV and a cover from the video. */

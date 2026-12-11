@@ -18,7 +18,9 @@ class SecurityHeaders
         $h->set('Referrer-Policy', 'same-origin');
         $h->set('X-Frame-Options', 'DENY');
         $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        $h->set('Cross-Origin-Opener-Policy', 'same-origin');
+        // same-origin-allow-popups: a window this page opens itself (BiepBop, see public/js/biepbop.js)
+        // keeps its line back to this page; other sites still cannot reach it
+        $h->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
         if ($request->isSecure()) {
             $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

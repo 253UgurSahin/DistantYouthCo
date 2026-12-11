@@ -2,6 +2,7 @@ import { el, icon, moon, parseLyrics, styleFacts, toast, confirmDialog, formDial
 import { api, upload, uploadInChunks } from './api.js';
 import { session, isAdmin } from './session.js';
 import { coverEl } from './parts.js';
+import { biepbopOn, openInBiepbop } from './biepbop.js';
 
 const fail = (e) => toast(e.message, 'error');
 const field = (id, label, input, hint) =>
@@ -321,6 +322,24 @@ export async function youtubeView(id, query) {
     ['Lyrics', r.lyrics ? `${parseLyrics(r.lyrics).reduce((n, s) => n + s.lines.length, 0)} regels` : 'leeg (instrumentaal)'],
   ];
 
+  // The chapters from the markers in BiepBop: a new description has them already; put them in this one.
+  const chaptersPanel = () => {
+    const pre = el('pre', { class: 'bb-chapters' }, r.yt_chapters);
+    const inDesc = () => descIn.value.includes(r.yt_chapters.split('\n')[0]);
+    const add = el('button', { type: 'button', class: 'btn subtle sm', hidden: inDesc(), onclick: () => {
+      const tagLine = descIn.value.search(/\n\n#[\p{L}\p{N}_]+(\s|$)/u);
+      const block = `⏱️ Chapters\n${r.yt_chapters}`;
+      descIn.value = tagLine >= 0 ? `${descIn.value.slice(0, tagLine)}\n\n${block}${descIn.value.slice(tagLine)}` : `${descIn.value.trimEnd()}\n\n${block}`;
+      descIn.dispatchEvent(new Event('input'));
+      add.hidden = true;
+      toast('Hoofdstukken in de beschrijving gezet');
+    } }, icon('plus', 'sm'), 'In beschrijving zetten');
+    descIn.addEventListener('input', () => { add.hidden = inDesc(); });
+    return el('section', { class: 'panel stack', 'aria-labelledby': 'yt-chap-h' },
+      el('div', { class: 'row' }, el('h2', { id: 'yt-chap-h', class: 'label', style: { flex: 1 } }, 'Hoofdstukken uit BiepBop'), add, copyBtn('Hoofdstukken', { get value() { return r.yt_chapters; } })),
+      pre, el('div', { class: 'xs muted' }, 'YouTube maakt hier hoofdstukken van zodra ze in de beschrijving staan.'));
+  };
+
   if (query.get('generate') === '1' && !r.yt_description) setTimeout(generate, 300);
 
   return el('div', { class: 'wrap page' },
@@ -340,6 +359,7 @@ export async function youtubeView(id, query) {
         el('section', { class: 'panel stack', 'aria-labelledby': 'yt-desc-h' },
           el('div', { class: 'row' }, el('h2', { id: 'yt-desc-h', class: 'label', style: { flex: 1 } }, 'Beschrijving'), copyBtn('Beschrijving', descIn, true)),
           el('label', { for: 'yt-desc', class: 'sr-only' }, 'YouTube-beschrijving'), descIn, dc.c),
+        r.yt_chapters ? chaptersPanel() : null,
         el('section', { class: 'panel stack', 'aria-labelledby': 'yt-tags-h' },
           el('div', { class: 'row' }, el('h2', { id: 'yt-tags-h', class: 'label', style: { flex: 1 } }, 'Tags'), copyBtn('Tags', tagsIn)),
           chips, el('label', { for: 'yt-tags', class: 'sr-only' }, 'Tags, met komma\'s'), tagsIn, gc.c),
@@ -350,7 +370,9 @@ export async function youtubeView(id, query) {
           el('ol', { class: 'steps' },
             el('li', {}, step1, el('div', { class: 'grow' }, el('b', { class: 'small' }, 'Download de video'),
               r.has.video ? el('a', { class: 'btn subtle sm', href: `/media/${id}/video?download=1`, style: { alignSelf: 'flex-start' } }, icon('download', 'sm'), 'MP4 downloaden')
-                : el('a', { class: 'small', href: `#/release/${id}/bewerken` }, 'Nog geen video — upload er een'))),
+                : biepbopOn()
+                  ? el('button', { type: 'button', class: 'btn subtle sm', style: { alignSelf: 'flex-start' }, onclick: () => openInBiepbop(r) }, icon('clapperboard', 'sm'), 'Nog geen video — maak er een in BiepBop')
+                  : el('a', { class: 'small', href: `#/release/${id}/bewerken` }, 'Nog geen video — upload er een'))),
             el('li', {}, step2, el('div', { class: 'grow' }, el('b', { class: 'small' }, 'Maak en controleer de tekst'), el('span', { class: 'xs muted' }, 'Links: genereren, nalezen, kopiëren.'))),
             el('li', {}, step3, el('div', { class: 'grow' }, el('b', { class: 'small' }, 'Plak alles in YouTube Studio'),
               el('a', { class: 'small', href: 'https://studio.youtube.com', target: '_blank', rel: 'noopener' }, 'studio.youtube.com ', icon('external-link', 'xs')))),
@@ -434,6 +456,7 @@ export async function settingsView() {
     for (const [k, i] of Object.entries(inputs)) body[k] = i.value;
     if (key.value.trim()) body.anthropic_api_key = key.value.trim();
     await api('/settings', { method: 'PUT', body });
+    window.dispatchEvent(new CustomEvent('dyc:session')); // the BiepBop address comes with the session
     toast('Instellingen opgeslagen');
     window.dispatchEvent(new CustomEvent('dyc:reload'));
   };
@@ -452,7 +475,9 @@ export async function settingsView() {
         txt('youtube_channel_url', 'YouTube-kanaal', '', 'url'),
         txt('ai_disclosure', 'AI-vermelding', 'Precies zoals hij in de beschrijving moet staan.', 'textarea'),
         txt('default_hashtags', 'Standaard-hashtags', 'Komen achter de hashtags van het nummer. Met spaties ertussen.', 'textarea'),
-        pick('default_video_type', 'Standaard video-type', 'Het type dat een nieuwe release krijgt.', VIDEO_TYPES)),
+        pick('default_video_type', 'Standaard video-type', 'Het type dat een nieuwe release krijgt.', VIDEO_TYPES),
+        el('h2', { id: 'set-bb', class: 'label', style: { marginTop: 'var(--space-4)' } }, 'Video maken'),
+        txt('biepbop_url', 'BiepBop-adres', 'Hier opent "Video maken" BiepBop, in een eigen venster. Leeg laten zet de knop uit.', 'url')),
       el('aside', { class: 'side-col' },
         el('section', { class: 'panel stack lean-panel', 'aria-labelledby': 'set-claude' },
           el('h2', { id: 'set-claude', class: 'label' }, 'Claude'),

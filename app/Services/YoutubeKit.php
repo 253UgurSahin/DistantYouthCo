@@ -215,6 +215,10 @@ final class YoutubeKit
         if ($meta) {
             $b[] = implode(' · ', $meta);
         }
+        // the chapters from the markers in BiepBop (YouTube turns "0:00 Intro" lines into chapters)
+        if (trim((string) $r->yt_chapters) !== '') {
+            $b[] = "⏱️ Chapters\n".trim((string) $r->yt_chapters);
+        }
         if ($s['spotify_artist_url']) {
             $b[] = "🎧 More from {$s['artist_name']} on Spotify:  \n{$s['spotify_artist_url']}";
         }

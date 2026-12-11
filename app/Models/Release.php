@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Storage;
 /** One release: its files, its texts and where it is live. */
 class Release extends Model
 {
-    public const FILE_COLUMNS = ['wav' => 'wav_file', 'mp3' => 'mp3_file', 'video' => 'video_file', 'cover' => 'cover_file'];
+    public const FILE_COLUMNS = ['wav' => 'wav_file', 'mp3' => 'mp3_file', 'video' => 'video_file', 'cover' => 'cover_file', 'project' => 'biepbop_file'];
 
     protected $guarded = ['id'];
 
     /** Text columns have no default in the database (MySQL allows none on TEXT): empty here. */
-    protected $attributes = ['style' => '', 'lyrics' => '', 'notes' => '', 'yt_description' => '', 'yt_tags' => ''];
+    protected $attributes = ['style' => '', 'lyrics' => '', 'notes' => '', 'yt_description' => '', 'yt_tags' => '', 'lyrics_lrc' => '', 'yt_chapters' => ''];
 
     protected function casts(): array
     {

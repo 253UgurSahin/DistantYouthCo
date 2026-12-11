@@ -1,6 +1,8 @@
 import { el, icon, clear, toast } from './dom.js';
 import { api } from './api.js';
-import { session, isAdmin } from './session.js';
+import { session, isAdmin, refreshSession } from './session.js';
+// listens for videos coming back from BiepBop, also after a reload of this page
+import './biepbop.js';
 import { player, stopPlayer } from './player.js';
 import { mount as mountDepth } from '/vendor/depth.js';
 import { homeView, releaseView, collectionsView, collectionView, playlistsView, playlistView } from './views-listen.js';
@@ -97,7 +99,8 @@ async function route() {
     main.replaceChildren(authView(session.needsSetup, (user) => {
       session.user = user;
       session.needsSetup = false;
-      route();
+      // what only an admin gets (the BiepBop address) comes with the session
+      refreshSession(api).catch(() => {}).finally(route);
     }));
     main.querySelector('input')?.focus();
     return;
@@ -125,6 +128,7 @@ async function route() {
 
 window.addEventListener('hashchange', route);
 window.addEventListener('dyc:reload', route);
+window.addEventListener('dyc:session', () => refreshSession(api).catch(() => {}));
 window.addEventListener('dyc:content', () => depth && remountDepth());
 window.addEventListener('dyc:signed-out', () => {
   if (!session.user) return;
@@ -139,11 +143,7 @@ player.onChange(() => {
 
 (async function start() {
   try {
-    const s = await api('/session');
-    session.user = s.user;
-    session.needsSetup = s.needsSetup;
-    session.version = s.version || '';
-    session.uploadChunk = s.upload_chunk || 0; // set by a server with a small upload limit
+    await refreshSession(api);
   } catch {
     main.replaceChildren(errorPage({ message: 'Kan de server niet bereiken.' }));
     return;

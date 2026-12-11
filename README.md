@@ -40,6 +40,11 @@ VERSION                het versienummer (major.minor.patch)
   kopieerknoppen. Met een Claude API key schrijft Claude het verhaal zoals in je voorbeeld
   ("Lanterns in the Rain"); zonder key vult een template de vaste delen in. Spotify-link,
   AI-vermelding en standaard-hashtags stel je één keer in bij **Instellingen**.
+- **Video maken in BiepBop**: een knop op de release opent [BiepBop](https://biepbop.nl) in een eigen
+  venster, met je WAV, titel, cover en lyrics erin. Je maakt daar de video; de MP4 komt vanzelf terug
+  in de release, samen met het ontwerp (de volgende keer ga je verder waar je was), de hoofdstukken
+  voor YouTube en je getimede lyrics. Een nieuwe single in dezelfde collectie begint met het ontwerp
+  van de vorige. Zie hieronder hoe dat werkt.
 - **Status als maanfase**: nieuw = concept, wassend = klaar voor YouTube, vol = live.
 - **Speler**: wachtrij, video, lyrics, vergrendelscherm-bediening; op de telefoon een volledig scherm.
 - **Collecties** (albums, EP's, reeksen; jij beheert ze) en **playlists** (iedereen maakt eigen
@@ -92,11 +97,32 @@ die je in de app opslaat, wordt versleuteld bewaard met `APP_KEY` uit `.env`: be
 back-ups en verander `APP_KEY` niet. De app gebruikt het model `claude-opus-5-5` (te wijzigen met
 `CLAUDE_MODEL`). Een beschrijving of een rij albumnamen kost een paar cent.
 
+## BiepBop
+
+BiepBop maakt de video in je browser; de Studio-server doet er niets zwaars voor. De twee praten via
+`window.postMessage` (protocol 1, `public/js/biepbop.js` hier, `src/modules/studio-bridge.jsx` in BiepBop):
+
+1. **Video maken** opent `https://biepbop.nl/?studio=<adres van je Studio>#editor` in een venster met
+   een vaste naam. Staat dat venster al open, dan wordt het opnieuw gebruikt (je werk erin blijft).
+2. BiepBop vraagt één keer: "*jouwdomein* wil hier een release openen. Toestaan?" en zegt dan hallo.
+3. De Studio haalt de WAV, de cover en het ontwerp (`GET /api/releases/{id}/biepbop`) met je eigen
+   sessie en geeft ze aan BiepBop. Heeft de release nog geen ontwerp, dan stuurt hij dat van de
+   nieuwste BiepBop-video in dezelfde collectie mee als sjabloon.
+4. Na het renderen stuurt BiepBop de MP4, het ontwerp, de hoofdstukken en de getimede lyrics terug.
+   De Studio uploadt ze in stukjes en bewaart ze met `POST /api/releases/{id}/biepbop`.
+
+Beide kanten lezen alleen berichten van het adres van de ander; BiepBop stuurt niets terug zonder klik
+(of de schakelaar *Automatisch sturen*). Er is geen CORS en geen token: alleen de Studio praat met
+de Studio-server. Daarom staat `Cross-Origin-Opener-Policy` op `same-origin-allow-popups`: een venster
+dat de Studio zelf opent, houdt zijn lijn terug. Het adres van BiepBop stel je in bij **Instellingen**
+(leeg = knop uit; `http://localhost:4173/` voor een BiepBop op je eigen computer).
+
 ## Ontwikkelen
 
 ```bash
 composer test                  # PHPUnit: tests/Feature en tests/Unit
 npm run test:e2e               # in de browser (zet FORGE_BASE_URL op de server die draait)
+                               # met E2E_BIEPBOP_URL ook de echte rondgang met BiepBop (f10)
 php artisan studio:package     # de ZIP voor shared hosting in dist/
 php artisan studio:password <naam>   # een nieuw wachtwoord voor een account
 npm run build:icons            # na het toevoegen van een Lucide-icoon
